@@ -59,18 +59,56 @@ CREATE TABLE crm.comments (
 );
 
 CREATE TABLE crm.lead_activities (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    event_id   UUID NOT NULL,
-    lead_id    UUID NOT NULL REFERENCES crm.leads(id) ON DELETE CASCADE,
-    author_id  UUID NOT NULL,          -- deliberately NOT a FK across schemas
-    changes JSONB NOT NULL DEFAULT '{}'::JSONB,
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_id    UUID NOT NULL,
+    lead_id     UUID NOT NULL REFERENCES crm.leads(id) ON DELETE CASCADE,
+    author_id   UUID NOT NULL,          -- deliberately NOT a FK across schemas
+    changes     JSONB NOT NULL DEFAULT '{}'::JSONB,
     occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE crm.outbox (
-    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    payload    JSONB NOT NULL,
-    aggregateid UUID NOT NULL,
+    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    payload       JSONB NOT NULL,
+    aggregateid   UUID NOT NULL,
     aggregatetype TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ─────────── crm: owned by notification services ───────────
+
+CREATE TABLE crm.notification_templates (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            TEXT NOT NULL,
+    current_version INT NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE crm.notifications_template_versions (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    template_id UUID NOT NULL references crm.notification_templates(id) ON DELETE CASCADE,
+    version     INT NOT NULL,
+    channel     TEXT NOT NULL,
+    content     TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE crm.notification_user_preferences (
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    client_id        UUID NOT NULL,
+    external_user_id TEXT NOT NULL,
+    preferences      JSONB NOT NULL,
+    updated_at       TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE crm.notifications (
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    client_id        UUID NOT NULL,
+    external_user_id TEXT NOT NULL,
+    template_id      UUID NOT NULL,
+    channel          JSONB NOT NULL,
+    payload          JSONB NOT NULL,
+    status           TEXT NOT NULL,
+    priority         TEXT NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
