@@ -2,6 +2,7 @@ package com.thriveq.crm.notifications_templates_api.service;
 
 import java.util.UUID;
 
+import io.r2dbc.postgresql.codec.Json;
 import org.springframework.stereotype.Service;
 
 import com.thriveq.crm.notifications_templates_api.dto.CreateTemplateRequest;
@@ -13,6 +14,7 @@ import com.thriveq.crm.notifications_templates_api.repository.TemplateVersionRep
 
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service 
 @RequiredArgsConstructor 
@@ -20,6 +22,7 @@ public class TemplateService {
 
     private final TemplateRepository templateRepository;
     private final TemplateVersionRepository templateVersionRepository;
+    private final JsonMapper jsonMapper;
     
     public Mono<Void> createTemplate(CreateTemplateRequest templateRequest) {
         Template template = new Template();
@@ -33,7 +36,7 @@ public class TemplateService {
 
                 templateVersion.setTemplateId(savedTemplated.getId());
                 templateVersion.setVersion(savedTemplated.getCurrent_version());
-                templateVersion.setChannel(templateRequest.channel());
+                templateVersion.setChannel(Json.of(jsonMapper.writeValueAsString(templateRequest.channel())));
                 templateVersion.setContent(templateRequest.content());
 
                 return templateVersionRepository.save(templateVersion).then();
@@ -42,10 +45,19 @@ public class TemplateService {
 
     public Mono<TemplateResponse> getTemplateByIdAndVersionId(UUID templateId, Integer version) {
 
-        return templateRepository.findById(templateId)
-            .flatMap(template -> {
-                return templateVersionRepository.findTemplateByIdAndVersionId(templateId, version)
-                        .map(templateVersion -> Mono.just(new TemplateResponse(template.getId(), template.getName(), templateVersion.getChannel(), templateVersion.getContent(), templateVersion.getVersion())));
+        return templateVersionRepository.findTemplateByIdAndVersionId(templateId, version)
+            .map(template -> {
+                TemplateResponse.Channel channel = jsonMapper.readValue(
+                    template.getChannel().asString(),
+                    TemplateResponse.Channel.class
+                );
+                return new TemplateResponse(
+                    template.getTemplateId(),
+                    "",
+                    channel,
+                    template.getContent(),
+                    template.getVersion()
+                );
             });
     }
 }

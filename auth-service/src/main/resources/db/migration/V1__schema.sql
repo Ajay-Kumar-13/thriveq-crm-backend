@@ -88,9 +88,10 @@ CREATE TABLE crm.notifications_template_versions (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     template_id UUID NOT NULL references crm.notification_templates(id) ON DELETE CASCADE,
     version     INT NOT NULL,
-    channel     TEXT NOT NULL,
+    channel     JSONB NOT NULL,
     content     TEXT NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_notifications_template_versions_template_version UNIQUE (template_id, version)
 );
 
 CREATE TABLE crm.notification_user_preferences (

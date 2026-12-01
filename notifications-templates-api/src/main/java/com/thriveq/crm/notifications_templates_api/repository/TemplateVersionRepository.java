@@ -13,9 +13,8 @@ import reactor.core.publisher.Mono;
 @Repository 
 public interface TemplateVersionRepository extends R2dbcRepository<TemplateVersion, UUID>{
     @Query (""" 
-        SELECT current_version FROM crm.notification_templates nt
-        JOIN crm.notifications_template_versions ntv ON ntv.template_id = nt.id
-        WHERE nt.version = :version
+        SELECT * FROM crm.notifications_template_versions 
+        WHERE version = :version AND template_id = :templateId
         """)
     Mono<TemplateVersion> findTemplateByIdAndVersionId(UUID templateId, Integer version);
 }
