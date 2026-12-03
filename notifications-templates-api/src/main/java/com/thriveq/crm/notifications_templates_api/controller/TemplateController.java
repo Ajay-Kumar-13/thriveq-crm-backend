@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,7 +24,7 @@ public class TemplateController {
     private final TemplateService templateService;
     
     @PostMapping()
-    public Mono<Void> createTemplate(CreateTemplateRequest template) {
+    public Mono<Void> createTemplate(@RequestBody CreateTemplateRequest template) {
         return templateService.createTemplate(template);
     }
 
