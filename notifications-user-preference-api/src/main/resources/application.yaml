@@ -1,3 +1,9 @@
+server:
+  port: 8084
 spring:
   application:
     name: notifications-user-preference-api
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:5432/thriveq-crm?schema=crm
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
