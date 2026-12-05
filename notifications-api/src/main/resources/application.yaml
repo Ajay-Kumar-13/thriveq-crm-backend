@@ -1,3 +1,34 @@
 spring:
   application:
     name: notifications-api
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+
+    consumer:
+      group-id: notifications-activity
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.thriveq.crm.notifications_api.dto"
+        spring.json.value.default.type: "com.thriveq.crm.notifications_api.dto.NotificationEvent"
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ajaykumar13.p@gmail.com
+    password: rldomcsbqqeeqoxn
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
