@@ -35,8 +35,8 @@ public class NotificationService {
         notification.setClientId(notificationRequest.clientId());
         notification.setExternalUserId(notificationRequest.externalUserId());
         notification.setTemplateId(notificationRequest.templateId());
-        notification.setChannel(notificationRequest.channel());
-        notification.setPayload(notificationRequest.payload());
+        notification.setChannel(Json.of(jsonMapper.writeValueAsString(notificationRequest.channel())));
+        notification.setPayload(Json.of(jsonMapper.writeValueAsString(notificationRequest.payload())));
         notification.setStatus(notificationRequest.status());
         notification.setPriority(notificationRequest.priority());
 

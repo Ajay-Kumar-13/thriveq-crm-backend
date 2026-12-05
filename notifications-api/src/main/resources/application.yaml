@@ -1,6 +1,12 @@
+server:
+  port: 8085
 spring:
   application:
     name: notifications-api
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:5432/thriveq-crm?schema=crm
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
 
   kafka:
     bootstrap-servers: localhost:9092
@@ -19,7 +25,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "com.thriveq.crm.notifications_api.dto"
-        spring.json.value.default.type: "com.thriveq.crm.notifications_api.dto.NotificationEvent"
+        spring.json.value.default.type: "com.thriveq.crm.notifications_api.dto.DebeziumJsonEnvelope"
 
   mail:
     host: smtp.gmail.com

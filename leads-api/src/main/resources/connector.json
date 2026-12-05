@@ -3,7 +3,7 @@
   "config": {
     "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
 
-    "database.hostname": "postgres",
+    "database.hostname": "host.docker.internal",
     "database.port": "5432",
     "database.user": "ajay",
     "database.password": "ajay",
