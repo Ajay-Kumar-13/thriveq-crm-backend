@@ -19,11 +19,13 @@ public class TemplateVersion {
     @Column ("template_id")
     private UUID templateId;
 
+    private String[] variables;
+
     private Integer version;
 
     private Json channel;
 
-    private String content;
+    private Json content;
 
     @Column ("created_at")
     private Instant createdAt;

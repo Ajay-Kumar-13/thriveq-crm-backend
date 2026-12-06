@@ -90,6 +90,7 @@ CREATE TABLE crm.notifications_template_versions (
     version     INT NOT NULL,
     channel     JSONB NOT NULL,
     content     JSONB NOT NULL,
+    variables   TEXT[] NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_notifications_template_versions_template_version UNIQUE (template_id, version)
 );
