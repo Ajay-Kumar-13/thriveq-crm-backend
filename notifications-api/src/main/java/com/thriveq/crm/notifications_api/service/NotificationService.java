@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.thriveq.crm.notifications_api.constants.Events;
 import com.thriveq.crm.notifications_api.dto.CreateNotificationRequest;
@@ -25,6 +26,7 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final NotificationOutboxRepository notificationOutboxRepository;
+    private final WebClient notificationTemplateWebClient;
     private final JsonMapper jsonMapper;
 
     @Transactional 

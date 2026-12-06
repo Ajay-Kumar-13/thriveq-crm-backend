@@ -1,8 +1,6 @@
 package com.thriveq.crm.notifications_api.consumer;
 
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 import com.thriveq.crm.notifications_api.constants.Events;
