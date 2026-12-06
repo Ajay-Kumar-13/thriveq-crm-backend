@@ -2,7 +2,7 @@ server:
   port: 8081
 spring:
   application:
-    name: leads-api
+    name: thriveq-lead-management-api
   r2dbc:
     url: r2dbc:postgresql://${DB_HOST:localhost}:5432/thirveq-crm?schema=crm
     username: ${DB_USER}

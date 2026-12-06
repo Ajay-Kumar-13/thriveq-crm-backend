@@ -40,8 +40,8 @@ services:
       postgres:     { condition: service_healthy }
       auth-service: { condition: service_started }            # Flyway runs there
 
-  leads-api:
-    build: ./leads-api
+  thriveq-lead-management-api:
+    build: ./thriveq-lead-management-api
     environment:
       DB_HOST: postgres
       DB_PASSWORD: ${DB_PASSWORD}
@@ -58,7 +58,7 @@ services:
     volumes:
       - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
       - ./certs/jwks.json:/etc/envoy/jwks.json:ro
-    depends_on: [external-authorization, leads-api, auth-service]
+    depends_on: [external-authorization, thriveq-lead-management-api, auth-service]
 volumes:
   pgdata:
 
