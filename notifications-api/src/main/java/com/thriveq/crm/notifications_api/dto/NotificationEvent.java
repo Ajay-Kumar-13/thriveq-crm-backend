@@ -15,7 +15,7 @@ public record NotificationEvent(
         String externalUserId,
         UUID templateId,
         Object channel,
-        CreateNotificationRequest.Payload payload,
+        Object payload,
         String status,
         String priority
     ) {}

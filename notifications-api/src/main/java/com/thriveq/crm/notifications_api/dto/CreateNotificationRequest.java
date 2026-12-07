@@ -13,8 +13,7 @@ public record CreateNotificationRequest(
     @Valid 
     Channel channel,
 
-    @Valid 
-    Payload payload,
+    Object payload,
 
     String status,
 
@@ -23,19 +22,6 @@ public record CreateNotificationRequest(
     public record Channel(
         @NotNull 
         Boolean email
-    ) {
-
-    }
-
-    public record Payload(
-        @NotNull 
-        String subject,
-
-        @NotNull 
-        String body,
-
-        @NotNull 
-        String email
     ) {
 
     }

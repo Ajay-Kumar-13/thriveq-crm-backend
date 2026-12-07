@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import com.thriveq.crm.notifications_api.constants.Events;
 import com.thriveq.crm.notifications_api.dto.DebeziumJsonEnvelope;
+import com.thriveq.crm.notifications_api.dto.EmailTemplate;
 import com.thriveq.crm.notifications_api.dto.NotificationEvent;
 import com.thriveq.crm.notifications_api.service.ReactiveEmailService;
 
@@ -24,13 +25,13 @@ public class NotificationConsumer {
     @KafkaListener (topics = "notification-events", groupId = "notifications-activity")
     public Mono<Void> handleNotificationEvent(DebeziumJsonEnvelope envelope) {
         NotificationEvent notificationEvent = jsonMapper.readValue(envelope.payload(), NotificationEvent.class);
-        
+        EmailTemplate email = jsonMapper.convertValue(notificationEvent.data().payload(), EmailTemplate.class);
         switch (notificationEvent.eventType()) {
             case Events.NOTIFICATION_CREATED:
                 return reactiveEmailService.sendEmail(
-                    notificationEvent.data().payload().email(),
-                    notificationEvent.data().payload().subject(),
-                    notificationEvent.data().payload().body()
+                    email.to(),
+                    email.subject(),
+                    email.body()
                 )
                 .doOnSuccess(v -> log.info("Email sent for notification id={}", notificationEvent.notificationId()));
 

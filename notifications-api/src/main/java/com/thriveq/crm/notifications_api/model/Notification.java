@@ -7,6 +7,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
+import io.r2dbc.postgresql.codec.Json;
 import lombok.Data;
 
 @Data 
@@ -27,7 +28,7 @@ public class Notification {
 
     private Object channel;
 
-    private Object payload;
+    private Json payload;
 
     private String status;
 
