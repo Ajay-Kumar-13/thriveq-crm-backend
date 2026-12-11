@@ -1,3 +1,45 @@
+server:
+  port: 8085
+
+notifications:
+  template:
+    base-url: ${NOTIFICATIONS_TEMPLATE_BASE_URL:http://localhost:8086/api/v1/templates}
+
 spring:
   application:
     name: notifications-api
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:5432/thriveq-crm?schema=crm
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+
+    consumer:
+      group-id: notifications-activity
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.thriveq.crm.notifications_api.dto"
+        spring.json.value.default.type: "com.thriveq.crm.notifications_api.dto.DebeziumJsonEnvelope"
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ajaykumar13.p@gmail.com
+    password: rldomcsbqqeeqoxn
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true

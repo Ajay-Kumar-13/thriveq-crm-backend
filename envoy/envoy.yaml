@@ -132,7 +132,7 @@ static_resources:
       endpoints:
       - lb_endpoints:
         - endpoint:
-            address: { socket_address: { address: leads-api, port_value: 8081 } }
+            address: { socket_address: { address: thriveq-lead-management-api, port_value: 8081 } }
 
   - name: auth_cluster
     type: STRICT_DNS

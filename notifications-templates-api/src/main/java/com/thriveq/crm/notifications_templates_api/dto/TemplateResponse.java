@@ -6,7 +6,8 @@ public record TemplateResponse(
     UUID id,
     String name,
     Channel channel,
-    String content,
+    Object content,
+    String[] variables,
     Integer version
 ) {
     public record Channel(

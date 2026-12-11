@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "74423abe-560b-46f2-bca6-9bf3933bd272",
-    "name": "leads-api",
+    "name": "thriveq-lead-management-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "50448566",
     "_collection_link": "https://go.postman.co/collection/50448566-74423abe-560b-46f2-bca6-9bf3933bd272?source=collection_link"

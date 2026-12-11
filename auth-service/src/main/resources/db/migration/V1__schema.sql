@@ -37,7 +37,7 @@ CREATE TABLE auth.role_permissions (
     PRIMARY KEY (role_id, permission_id)
 );
 
--- ─────────── crm: owned by leads-api ───────────
+-- ─────────── crm: owned by thriveq-lead-management-api ───────────
 
 CREATE TABLE crm.leads (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -89,7 +89,8 @@ CREATE TABLE crm.notifications_template_versions (
     template_id UUID NOT NULL references crm.notification_templates(id) ON DELETE CASCADE,
     version     INT NOT NULL,
     channel     JSONB NOT NULL,
-    content     TEXT NOT NULL,
+    content     JSONB NOT NULL,
+    variables   TEXT[] NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_notifications_template_versions_template_version UNIQUE (template_id, version)
 );
@@ -112,4 +113,12 @@ CREATE TABLE crm.notifications (
     status           TEXT NOT NULL,
     priority         TEXT NOT NULL,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE crm.notification_outbox (
+    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    payload       JSONB NOT NULL,
+    aggregateid   UUID NOT NULL,
+    aggregatetype TEXT NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );

@@ -1,5 +1,7 @@
 package com.thriveq.crm.notifications_user_preference_api.service;
 
+import java.time.Instant;
+
 import org.springframework.stereotype.Service;
 
 import com.thriveq.crm.notifications_user_preference_api.dto.CreateUserPreferenceRequest;
@@ -24,6 +26,7 @@ public class PreferenceService {
         userPreference.setExternalUserId(request.externalUserId());
 
         userPreference.setPreferences(Json.of(jsonMapper.writeValueAsString(request.preferences())));
+        userPreference.setUpdatedAt(Instant.now());
         
         return userPreferenceRepository.save(userPreference).then();
     }

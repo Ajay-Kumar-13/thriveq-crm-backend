@@ -1,9 +1,9 @@
 {
-  "name": "outbox-connector",
+  "name": "notification-outbox-connector",
   "config": {
     "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
 
-    "database.hostname": "postgres",
+    "database.hostname": "host.docker.internal",
     "database.port": "5432",
     "database.user": "ajay",
     "database.password": "ajay",
@@ -12,14 +12,15 @@
     "topic.prefix": "thriveq-crm",
     "plugin.name": "pgoutput",
 
-    "slot.name": "outbox_slot",
-    "publication.name": "outbox_publication",
+    "slot.name": "notification_outbox_slot",
+    "publication.name": "notification_outbox_publication",
     "publication.autocreate.mode": "filtered",
 
-    "table.include.list": "crm.outbox",
+    "table.include.list": "crm.notification_outbox",
 
     "transforms": "outbox",
     "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",
-    "transforms.outbox.route.by.field": "aggregatetype"
+    "transforms.outbox.route.by.field": "aggregatetype",
+    "transforms.outbox.route.topic.replacement": "${routedByValue}"
   }
 }

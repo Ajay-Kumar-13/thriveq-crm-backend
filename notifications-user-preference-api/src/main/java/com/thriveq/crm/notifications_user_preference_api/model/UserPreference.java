@@ -10,7 +10,7 @@ import org.springframework.data.relational.core.mapping.Table;
 import lombok.Data;
 
 @Data 
-@Table ("user_notification_preferences")
+@Table ("notification_user_preferences")
 public class UserPreference {
     @Id 
     private UUID id;
