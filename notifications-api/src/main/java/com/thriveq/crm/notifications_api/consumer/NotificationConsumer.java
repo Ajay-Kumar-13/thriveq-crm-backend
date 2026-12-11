@@ -25,9 +25,11 @@ public class NotificationConsumer {
     @KafkaListener (topics = "notification-events", groupId = "notifications-activity")
     public Mono<Void> handleNotificationEvent(DebeziumJsonEnvelope envelope) {
         NotificationEvent notificationEvent = jsonMapper.readValue(envelope.payload(), NotificationEvent.class);
-        EmailTemplate email = jsonMapper.convertValue(notificationEvent.data().payload(), EmailTemplate.class);
+        tools.jackson.databind.JsonNode payload = jsonMapper.valueToTree(notificationEvent.data().payload());
+
         switch (notificationEvent.eventType()) {
             case Events.NOTIFICATION_CREATED:
+                EmailTemplate email = jsonMapper.convertValue(payload.get("email"), EmailTemplate.class);
                 return reactiveEmailService.sendEmail(
                     email.to(),
                     email.subject(),

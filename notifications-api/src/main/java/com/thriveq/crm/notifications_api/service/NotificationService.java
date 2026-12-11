@@ -11,7 +11,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import com.thriveq.crm.notifications_api.constants.Events;
 import com.thriveq.crm.notifications_api.dto.CreateNotificationRequest;
-import com.thriveq.crm.notifications_api.dto.EmailTemplate;
 import com.thriveq.crm.notifications_api.dto.NotificationEvent;
 import com.thriveq.crm.notifications_api.dto.Template;
 import com.thriveq.crm.notifications_api.model.Notification;
@@ -65,18 +64,25 @@ public class NotificationService {
 
     public NotificationOutbox buildNotificationOutbox(Notification savedNotification, CreateNotificationRequest notificationRequest, Template template) {
 
+        log.info("Fetched template: {}", template);
+
         JsonNode node = jsonMapper.valueToTree(notificationRequest.payload());
         List<String> missingVariables = template.variables().stream().filter(variable -> !node.hasNonNull(variable)).toList();
-
         log.info("Missing Variables {}", missingVariables.toString());
 
-        JsonNode content = jsonMapper.valueToTree(template.content());
-        EmailTemplate email = jsonMapper.convertValue(content.get("email"), EmailTemplate.class);
+        if (!missingVariables.isEmpty()) {
+            throw new IllegalArgumentException("Missing template variables: " + missingVariables);
+        }
 
-        JsonNode payload = jsonMapper.valueToTree(notificationRequest.payload());
+        String strContent = jsonMapper.writeValueAsString(template.content());
 
-        email.to().replace("{{email}}", payload.get("email").toString());
-        email.body().replace("{{name}}", payload.get("name").toString());
+        for (int i = 0; i < template.variables().size(); i++) {
+            String placeholder = "{{"+template.variables().get(i)+"}}";
+            strContent = strContent.replace(placeholder, node.get(template.variables().get(i)).asString());
+        }
+
+        Object payload = jsonMapper.readValue(strContent, Object.class);
+        log.info("Constructed payload: {}", payload);
 
         NotificationEvent notificationEvent = new NotificationEvent(
             UUID.randomUUID(),
@@ -87,8 +93,10 @@ public class NotificationService {
                 savedNotification.getClientId(),
                 savedNotification.getExternalUserId(),
                 savedNotification.getTemplateId(),
-                savedNotification.getChannel(),
-                email,
+                new NotificationEvent.JsonPayload(
+                    jsonMapper.readTree(savedNotification.getChannel().asString())
+                ),
+                payload,
                 savedNotification.getStatus(),
                 savedNotification.getPriority()
             )

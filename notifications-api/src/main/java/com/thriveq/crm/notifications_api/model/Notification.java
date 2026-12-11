@@ -26,7 +26,7 @@ public class Notification {
     @Column ("template_id")
     private UUID templateId;
 
-    private Object channel;
+    private Json channel;
 
     private Json payload;
 

@@ -3,6 +3,9 @@ package com.thriveq.crm.notifications_api.dto;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+import tools.jackson.databind.JsonNode;
+
 public record NotificationEvent(
     UUID eventId,
     String eventType,
@@ -19,4 +22,11 @@ public record NotificationEvent(
         String status,
         String priority
     ) {}
+
+    public record JsonPayload(JsonNode value) {
+        @JsonValue
+        public JsonNode jsonValue() {
+            return value;
+        }
+    }
 }
