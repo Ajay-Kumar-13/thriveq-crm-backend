@@ -7,6 +7,7 @@ import com.thriveq.crm.leads_api.dto.CommentsResponse;
 import com.thriveq.crm.leads_api.dto.CreateCommentRequest;
 import com.thriveq.crm.leads_api.service.CommentService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
@@ -35,7 +36,7 @@ public class CommentController {
     }
     
     @PostMapping("")
-    public Mono<CommentsResponse> addComment(@PathVariable UUID leadId, @RequestBody CreateCommentRequest req) {
+    public Mono<CommentsResponse> addComment(@PathVariable UUID leadId, @Valid @RequestBody CreateCommentRequest req) {
         return commentService.addCommentForLead(leadId, req);
     }
     
