@@ -3,6 +3,8 @@ package com.thriveq.crm.leads_api.service;
 import org.springframework.stereotype.Service;
 
 import com.thriveq.crm.leads_api.dto.LeadEvent;
+import com.thriveq.crm.leads_api.exception.ApplicationException;
+import com.thriveq.crm.leads_api.exception.ErrorCode;
 import com.thriveq.crm.leads_api.model.LeadActivity;
 import com.thriveq.crm.leads_api.repository.LeadActivityRepository;
 
@@ -22,6 +24,8 @@ public class LeadActivityService {
         leadActivity.setChanges(leadEvent.changes());
         leadActivity.setOccurredAt(leadEvent.timestamp());
         
-        return leadActivityRepository.save(leadActivity).then();
+        return leadActivityRepository.save(leadActivity)
+            .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to update the activity in the lead activity repository", ex))
+            .then();
     }
 }
