@@ -1,13 +1,16 @@
 package com.thriveq.crm.notifications_api.service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeoutException;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.reactive.TransactionalOperator;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import com.thriveq.crm.notifications_api.constants.Events;
 import com.thriveq.crm.notifications_api.dto.CreateNotificationRequest;
@@ -22,6 +25,7 @@ import io.r2dbc.postgresql.codec.Json;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -44,7 +48,15 @@ public class NotificationService {
             .get()
             .uri("/{templateId}/{version}", templateId, version)
             .retrieve()
-            .bodyToMono(Template.class);
+            .bodyToMono(Template.class)
+            .timeout(Duration.ofSeconds(3))
+            .retryWhen(
+                Retry.backoff(2, Duration.ofMillis(500))
+                    .maxBackoff(Duration.ofSeconds(3))
+                    .jitter(0.5)
+                    .filter(ex -> ex instanceof TimeoutException || ex instanceof WebClientResponseException.ServiceUnavailable)
+                    .onRetryExhaustedThrow((spec, signal) -> signal.failure())
+            );
     }
 
     public Notification buildNotification(CreateNotificationRequest notificationRequest){
