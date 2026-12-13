@@ -1,6 +1,8 @@
 package com.thriveq.crm.leads_api.controller;
 
 import com.thriveq.crm.leads_api.service.LeadService;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ServerWebExchange;
@@ -32,12 +34,12 @@ public class LeadController {
     }
 
     @PostMapping
-    public Mono<Void> create(@RequestBody CreateLeadRequest newLead) {
+    public Mono<Void> create(@Valid @RequestBody CreateLeadRequest newLead) {
         return leads.createLeadAndSavePayloadInOutbox(newLead);
     }
 
     @PatchMapping("/{id}")
-    public Mono<Void> update(@PathVariable UUID id, @RequestBody CreateLeadRequest updatedLead) {
+    public Mono<Void> update(@PathVariable UUID id, @Valid @RequestBody CreateLeadRequest updatedLead) {
         return leads.updateLeadAndSavePayloadInOutbox(id, updatedLead);
     }
 }

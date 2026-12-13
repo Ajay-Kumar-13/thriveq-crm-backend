@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import com.thriveq.crm.leads_api.dto.CommentsResponse;
 import com.thriveq.crm.leads_api.dto.CreateCommentRequest;
+import com.thriveq.crm.leads_api.exception.ApplicationException;
+import com.thriveq.crm.leads_api.exception.ErrorCode;
 import com.thriveq.crm.leads_api.model.Comment;
 import com.thriveq.crm.leads_api.repository.CommentRepository;
 
@@ -20,6 +22,7 @@ public class CommentService {
 
     public Mono<List<CommentsResponse>> getCommentsByLeadId(UUID leadId) {
         return commentRepository.findByLeadId(leadId)
+        .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to fetch comments with lead id: "+leadId, ex))
         .map(comment -> new CommentsResponse(comment.getId(), comment.getLeadId(), comment.getAuthorId(), comment.getContent(), String.valueOf(comment.getCreatedAt())))
         .collectList();
     }
@@ -31,6 +34,7 @@ public class CommentService {
         newComment.setAuthorId(req.authorId());
         return commentRepository.save(newComment)
             .flatMap(comment -> commentRepository.findById(comment.getId()))
+            .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to fetch comments with lead id: "+leadId, ex))
             .map(comment -> new CommentsResponse(comment.getId(), comment.getLeadId(), comment.getAuthorId(), comment.getContent(), String.valueOf(comment.getCreatedAt())));
     }
 }

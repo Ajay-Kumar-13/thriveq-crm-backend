@@ -4,6 +4,8 @@ import com.thriveq.crm.leads_api.constants.Events;
 import com.thriveq.crm.leads_api.dto.CreateLeadRequest;
 import com.thriveq.crm.leads_api.dto.LeadEvent;
 import com.thriveq.crm.leads_api.dto.LeadsResponse;
+import com.thriveq.crm.leads_api.exception.ApplicationException;
+import com.thriveq.crm.leads_api.exception.ErrorCode;
 import com.thriveq.crm.leads_api.model.Lead;
 import com.thriveq.crm.leads_api.model.Outbox;
 import com.thriveq.crm.leads_api.repository.LeadRepository;
@@ -34,7 +36,9 @@ public class LeadService {
     private final JsonMapper jsonMapper;
 
     public Mono<LeadsResponse> findLeadById(UUID id) {
-        return leads.findById(id)         
+        return leads.findById(id)    
+            .switchIfEmpty(Mono.defer(() -> Mono.error(new ApplicationException(ErrorCode.LEAD_NOT_FOUND, "Lead not found with id: "+id.toString())))) 
+            .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to fetch the lead from DB", ex) )    
             .flatMap(lead -> comments.getCommentsByLeadId(lead.getId())
             .map(commentsList -> new LeadsResponse(
                     lead.getId(),
@@ -58,6 +62,7 @@ public class LeadService {
         lead.setOwner_id(newLead.owner_id());
 
         return leads.save(lead)
+            .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to create the lead", ex))
             .flatMap(savedLead -> {
                 LeadEvent payload = new LeadEvent(
                     UUID.randomUUID(),
@@ -79,7 +84,8 @@ public class LeadService {
                 event.setAggregatetype("lead-events");
                 event.setPayload(Json.of(jsonMapper.writeValueAsString(payload)));
 
-                return outbox.save(event);
+                return outbox.save(event)
+                    .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to save the outbox event while creating the lead", ex));
             })
             .then();
     }
@@ -95,6 +101,7 @@ public class LeadService {
                 existingLead.setStage(updatedLead.stage());
                 existingLead.setOwner_id(updatedLead.owner_id());
                 return leads.save(existingLead)
+                    .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to update the lead", ex))
                     .flatMap(savedLead -> {
                         LeadEvent payload = new LeadEvent(
                             UUID.randomUUID(),
@@ -115,7 +122,8 @@ public class LeadService {
                         event.setAggregatetype("lead-events");
                         event.setPayload(Json.of(jsonMapper.writeValueAsString(payload)));
 
-                        return outbox.save(event);
+                        return outbox.save(event)
+                            .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to save the outbox event while updating the lead", ex));
                     });
             })
             .then();
