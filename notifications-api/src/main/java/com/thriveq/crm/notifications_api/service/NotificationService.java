@@ -16,6 +16,8 @@ import com.thriveq.crm.notifications_api.constants.Events;
 import com.thriveq.crm.notifications_api.dto.CreateNotificationRequest;
 import com.thriveq.crm.notifications_api.dto.NotificationEvent;
 import com.thriveq.crm.notifications_api.dto.Template;
+import com.thriveq.crm.notifications_api.exception.ApplicationException;
+import com.thriveq.crm.notifications_api.exception.ErrorCode;
 import com.thriveq.crm.notifications_api.model.Notification;
 import com.thriveq.crm.notifications_api.model.NotificationOutbox;
 import com.thriveq.crm.notifications_api.repository.NotificationOutboxRepository;
@@ -78,7 +80,13 @@ public class NotificationService {
 
         log.info("Fetched template: {}", template);
 
-        JsonNode node = jsonMapper.valueToTree(notificationRequest.payload());
+        JsonNode node;
+        try {
+            node = jsonMapper.valueToTree(notificationRequest.payload());
+        } catch (Exception e) {
+            throw new ApplicationException(ErrorCode.INVALID_NOTIFICATION_PAYLOAD, "Couldn't parse the notification payload");
+        }
+
         List<String> missingVariables = template.variables().stream().filter(variable -> !node.hasNonNull(variable)).toList();
         log.info("Missing Variables {}", missingVariables.toString());
 
@@ -86,14 +94,26 @@ public class NotificationService {
             throw new IllegalArgumentException("Missing template variables: " + missingVariables);
         }
 
-        String strContent = jsonMapper.writeValueAsString(template.content());
+        String strContent;
+
+        try {
+            strContent = jsonMapper.writeValueAsString(template.content());
+        } catch (Exception e){
+            throw new ApplicationException(ErrorCode.INVALID_NOTIFICATION_CONTENT, "Couldn't parse the notification content");
+        }
 
         for (int i = 0; i < template.variables().size(); i++) {
             String placeholder = "{{"+template.variables().get(i)+"}}";
             strContent = strContent.replace(placeholder, node.get(template.variables().get(i)).asString());
         }
 
-        Object payload = jsonMapper.readValue(strContent, Object.class);
+
+        Object payload;
+        try {
+            payload = jsonMapper.readValue(strContent, Object.class);
+        } catch (Exception e) {
+            throw new ApplicationException(ErrorCode.INVALID_NOTIFICATION_CONTENT, "Couldn't read content value as object");
+        }
         log.info("Constructed payload: {}", payload);
 
         NotificationEvent notificationEvent = new NotificationEvent(
@@ -129,9 +149,14 @@ public class NotificationService {
 
                 // Mono.fromCallable will delay the below process untill it gets unsubscribed, this ensures that the DB will be updated only after fetching the template.
                 return transactionalOperator.transactional(Mono.fromCallable(() -> buildNotification(notificationRequest)))
-                    .flatMap(notification -> notificationRepository.save(notification))
-                    .flatMap(savedNotification -> notificationOutboxRepository.save(buildNotificationOutbox(savedNotification, notificationRequest, template)));
-
+                    .flatMap(notification -> 
+                        notificationRepository.save(notification)
+                        .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to save the notification", ex))
+                    )
+                    .flatMap(savedNotification -> 
+                        notificationOutboxRepository.save(buildNotificationOutbox(savedNotification, notificationRequest, template))
+                        .onErrorMap(ex -> new ApplicationException(ErrorCode.INTERNAL_SERVER_ERROR, "Failed to save the notification in outbox", ex))
+                    );
             })
             .then();
         

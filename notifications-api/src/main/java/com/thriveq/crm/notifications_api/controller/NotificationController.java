@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import com.thriveq.crm.notifications_api.dto.CreateNotificationRequest;
 import com.thriveq.crm.notifications_api.service.NotificationService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
@@ -19,7 +20,7 @@ public class NotificationController {
     private final NotificationService notificationService;
     
     @PostMapping ("")
-    public Mono<Void> createNotification(@RequestBody CreateNotificationRequest request) {
+    public Mono<Void> createNotification(@Valid @RequestBody CreateNotificationRequest request) {
         return notificationService.createNotification(request);
     }
 }
