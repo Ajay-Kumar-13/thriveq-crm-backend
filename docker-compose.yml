@@ -15,6 +15,7 @@ services:
   #     retries: 10
 
   auth-service:
+    container_name: auth-service
     build: ./auth-service
     environment:
       DB_HOST: host.docker.internal
@@ -23,11 +24,12 @@ services:
       JAVA_TOOL_OPTIONS: "-Xmx256m -XX:MaxMetaspaceSize=128m"
     volumes:
       - ./certs/jwt-private-pkcs8.pem:/certs/jwt-private-pkcs8.pem:ro     # ONLY this service
-    depends_on:
-      postgres: { condition: service_healthy }
+    depends_on: []
+      # postgres: { condition: service_healthy }
 
   
   external-authorization:
+    container_name: external-authorization
     build: ./external-authorization
     environment:
       DB_HOST: host.docker.internal
@@ -41,6 +43,7 @@ services:
       auth-service: { condition: service_started }            # Flyway runs there
 
   thriveq-lead-management-api:
+    container_name: thriveq-lead-management-api
     build: ./thriveq-lead-management-api
     environment:
       DB_HOST: host.docker.internal
@@ -51,6 +54,7 @@ services:
       auth-service: { condition: service_started }
 
   notifications-api:
+    container_name: notifications-api
     build: ./notifications-api
     environment:
       DB_HOST: host.docker.internal
@@ -61,6 +65,7 @@ services:
       auth-service: { condition: service_started }
 
   notifications-templates-api:
+    container_name: notifications-templates-api
     build: ./notifications-templates-api
     environment:
       DB_HOST: host.docker.internal
@@ -71,6 +76,7 @@ services:
       auth-service: { condition: service_started }
 
   notifications-user-preference-api:
+    container_name: notifications-user-preference-api
     build: ./notifications-user-preference-api
     environment:
       DB_HOST: host.docker.internal
