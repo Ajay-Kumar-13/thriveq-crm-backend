@@ -5,8 +5,8 @@ spring:
     name: thriveq-lead-management-api
   r2dbc:
     url: r2dbc:postgresql://${DB_HOST:localhost}:5432/thirveq-crm?schema=crm
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    username: ${DB_USER:ajay}
+    password: ${DB_PASSWORD:ajay}
 
   kafka:
     bootstrap-servers: localhost:9092

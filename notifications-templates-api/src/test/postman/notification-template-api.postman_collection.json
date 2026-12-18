@@ -23,7 +23,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n    \"name\": \"Invitation\",\n    \"channel\": {\n        \"email\": true\n    },\n    \"content\": \"Welcome team!\",\n    \"version\": 1\n}",
+          "raw": "{\n    \"name\": \"Order Confirmation\",\n    \"channel\": {\n        \"email\": true\n    },\n    \"content\": {\n        \"email\": {\n            \"to\": \"{{email}}\",\n            \"subject\": \"Order confirmed\",\n            \"body\": \"Hello {{name}}\"\n        }\n    },\n    \"variables\": [\"email\", \"name\"],\n    \"version\": 1\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -58,17 +58,8 @@
             "value": "ADMIN"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n    \"name\": \"Invitation\",\n    \"channel\": {\n        \"email\": true\n    },\n    \"content\": \"Welcome team!\",\n    \"version\": 1\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
-          "raw": "{{localhost}}/api/v1/templates/f3912922-370f-4d53-8042-d7895d815bb0/1",
+          "raw": "{{localhost}}/api/v1/templates/6560a5c3-85f8-4b19-b7dd-2433b29d3d13/1",
           "host": [
             "{{localhost}}"
           ],
@@ -76,7 +67,7 @@
             "api",
             "v1",
             "templates",
-            "f3912922-370f-4d53-8042-d7895d815bb0",
+            "6560a5c3-85f8-4b19-b7dd-2433b29d3d13",
             "1"
           ]
         }

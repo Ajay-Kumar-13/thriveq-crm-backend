@@ -5,5 +5,5 @@ spring:
     name: notifications-templates-api
   r2dbc:
     url: r2dbc:postgresql://${DB_HOST:localhost}:5432/thriveq-crm?schema=crm
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    username: ${DB_USER:ajay}
+    password: ${DB_PASSWORD:ajay}
