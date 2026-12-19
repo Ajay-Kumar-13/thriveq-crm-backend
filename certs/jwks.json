@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "use": "sig",
+      "kid": "crm-k1",
+      "alg": "RS256",
+      "n": "4sAxTiC3fAuPC1fkTr04kE-NJlEiltKMXmc3RJLKoyIVGvUPMe8HZCk3B7x7NkcA5ZCz_If89cv5nxwQiTKplrUCg0ZdLIv-6re_WxPwXfTLXwD1ZYoC-O8iWNzuzTuwY62BanBR4Al5EpzT6-uoOwM5NSZIeaNDPJYmVQ6VuT295UZnDylX17bY8mZ7Su3ARwg3EySXS7_jt_NBHkNTNr3DWhnyCz5ZtO0NMUN9ZMolpash5gRUtjLoiHDh0PnVC1Qhr6SnbTnB5nLYrpF8Sro-Eu9fy-CosMh5UoysRl1sA64iKMTFeIBPYZYPjqnNgNHMtfUpjTAE8YKvPTc1ow",
+      "e": "AQAB"
+    }
+  ]
+}

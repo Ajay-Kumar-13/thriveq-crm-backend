@@ -1,5 +1,6 @@
 # secrets — never commit
-certs/
+certs/*
+!certs/jwks.json
 .env
 *.pem
 *.p12
