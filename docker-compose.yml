@@ -136,7 +136,7 @@ services:
     networks:
       - kafka-net
     ports:
-      - "8090:8080"
+      - "8090:8090"
     depends_on:
       kafka:
         condition: service_healthy
@@ -171,3 +171,5 @@ networks:
 #  docker compose down -v deleted deleted
 #  docker compose start started kept
 #  For connecting to database locally: docker compose exec postgres psql -U crm -d crm
+
+# start containers one after another - docker compose --parallel 1 up --build

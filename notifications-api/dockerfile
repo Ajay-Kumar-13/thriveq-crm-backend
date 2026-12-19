@@ -1,0 +1,23 @@
+FROM eclipse-temurin:27-jdk AS build
+
+WORKDIR /app
+
+COPY gradlew settings.gradle.kts build.gradle.kts ./
+
+COPY gradle ./gradle
+
+RUN ./gradlew dependencies --no-demon || true
+
+COPY src ./src
+
+RUN ./gradlew bootJar --no-daemon
+
+FROM eclipse-temurin:27-jre
+
+WORKDIR /app
+
+COPY --from=build /app/build/libs/*.jar app.jar
+
+EXPOSE 8085
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
